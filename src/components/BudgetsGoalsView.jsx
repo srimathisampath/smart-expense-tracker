@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
-import { formatCurrency, isSameMonth, daysUntil } from '../utils/formatters.js';
+import { formatCurrency, isSameMonth, daysUntil, getCategoryIcon, getCategoryColor } from '../utils/formatters.js';
 import { Plus, Trash2 } from 'lucide-react';
 
 export default function BudgetsGoalsView({ onEditGoal }) {
-  const { expenses, budgets, setBudget, goals, deleteGoal } = useExpenses();
+  const { expenses, budgets, setBudget, goals, deleteGoal, allCategories } = useExpenses();
   const [editingBudget, setEditingBudget] = useState(null);
   const [draftLimit, setDraftLimit] = useState('');
 
@@ -15,6 +15,14 @@ export default function BudgetsGoalsView({ onEditGoal }) {
     });
     return totals;
   }, [expenses]);
+
+  // Ensure every category (including custom ones) has a budget entry to render
+  const displayBudgets = useMemo(() => {
+    return allCategories.map((cat) => {
+      const existing = budgets.find((b) => b.category === cat);
+      return existing || { category: cat, limit: 500 };
+    });
+  }, [allCategories, budgets]);
 
   function saveBudget(category) {
     const limit = Number(draftLimit);
@@ -29,14 +37,18 @@ export default function BudgetsGoalsView({ onEditGoal }) {
     <div className="view-container">
       <h3 style={{ marginBottom: 14 }}>Monthly Budgets</h3>
       <div className="card-grid">
-        {budgets.map((b) => {
+        {displayBudgets.map((b) => {
           const spent = spentByCategory[b.category] || 0;
           const pct = Math.min(100, Math.round((spent / b.limit) * 100));
           const over = spent > b.limit;
+          const Icon = getCategoryIcon(b.category);
+          const color = getCategoryColor(b.category);
           return (
             <div className="card" key={b.category}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontWeight: 600 }}>{b.category}</span>
+                <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Icon size={16} color={color} /> {b.category}
+                </span>
                 {editingBudget === b.category ? (
                   <div style={{ display: 'flex', gap: 4 }}>
                     <input

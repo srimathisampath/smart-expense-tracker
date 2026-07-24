@@ -1,4 +1,26 @@
 import { CATEGORY_COLORS } from '../data/mockData.js';
+import {
+  Pizza, UtensilsCrossed, ShoppingBasket, Clapperboard, RefreshCw,
+  Bus, GraduationCap, ShoppingBag, HeartPulse, Receipt,
+  Gamepad2, Plane, Gift, MoreHorizontal
+} from 'lucide-react';
+
+export const CATEGORY_ICONS = {
+  'Junk Food': Pizza,
+  'Outside Food': UtensilsCrossed,
+  'Groceries': ShoppingBasket,
+  'Movies': Clapperboard,
+  'Subscriptions': RefreshCw,
+  'Transport': Bus,
+  'Education': GraduationCap,
+  'Shopping': ShoppingBag,
+  'Health': HeartPulse,
+  'Bills': Receipt,
+  'Gaming': Gamepad2,
+  'Travel': Plane,
+  'Gifts': Gift,
+  'Other': MoreHorizontal
+};
 
 export function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
@@ -23,7 +45,11 @@ export function formatMonthLabel(dateStr) {
 }
 
 export function getCategoryColor(category) {
-  return CATEGORY_COLORS[category] || '#6b7280';
+  return CATEGORY_COLORS[category] || '#9ca3af';
+}
+
+export function getCategoryIcon(category) {
+  return CATEGORY_ICONS[category] || MoreHorizontal;
 }
 
 export function isSameMonth(dateStr, referenceDate = new Date()) {

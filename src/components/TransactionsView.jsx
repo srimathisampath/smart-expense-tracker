@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
-import { formatCurrency, formatDate, getCategoryColor } from '../utils/formatters.js';
-import { CATEGORIES } from '../data/mockData.js';
+import { formatCurrency, formatDate, getCategoryColor, getCategoryIcon } from '../utils/formatters.js';
 import { Pencil, Trash2, Search } from 'lucide-react';
 
 export default function TransactionsView({ onEdit }) {
-  const { expenses, deleteExpense } = useExpenses();
+  const { expenses, deleteExpense, allCategories } = useExpenses();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [sortBy, setSortBy] = useState('date-desc');
@@ -57,7 +56,7 @@ export default function TransactionsView({ onEdit }) {
           </div>
           <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
             <option value="All">All Categories</option>
-            {CATEGORIES.map((c) => (
+            {allCategories.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
@@ -83,32 +82,42 @@ export default function TransactionsView({ onEdit }) {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((e) => (
-              <tr key={e.id}>
-                <td>{e.description}</td>
-                <td>
-                  <span
-                    className="pill"
-                    style={{ background: `${getCategoryColor(e.category)}22`, color: getCategoryColor(e.category) }}
-                  >
-                    {e.category}
-                  </span>
-                </td>
-                <td>{formatDate(e.date)}</td>
-                <td>{e.paymentMethod}</td>
-                <td>{formatCurrency(e.amount)}</td>
-                <td>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button className="btn-icon" onClick={() => onEdit(e)}>
-                      <Pencil size={15} />
-                    </button>
-                    <button className="btn-icon" onClick={() => deleteExpense(e.id)}>
-                      <Trash2 size={15} color="var(--danger)" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {filtered.map((e) => {
+              const Icon = getCategoryIcon(e.category);
+              const color = getCategoryColor(e.category);
+              return (
+                <tr key={e.id}>
+                  <td>{e.description}</td>
+                  <td>
+                    <span
+                      className="pill"
+                      style={{
+                        background: `${color}22`,
+                        color,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4
+                      }}
+                    >
+                      <Icon size={12} /> {e.category}
+                    </span>
+                  </td>
+                  <td>{formatDate(e.date)}</td>
+                  <td>{e.paymentMethod}</td>
+                  <td>{formatCurrency(e.amount)}</td>
+                  <td>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button className="btn-icon" onClick={() => onEdit(e)}>
+                        <Pencil size={15} />
+                      </button>
+                      <button className="btn-icon" onClick={() => deleteExpense(e.id)}>
+                        <Trash2 size={15} color="var(--danger)" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: 24 }}>

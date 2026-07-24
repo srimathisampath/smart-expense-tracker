@@ -1,23 +1,41 @@
 import React, { useState } from 'react';
-import { CATEGORIES } from '../data/mockData.js';
 import { useExpenses } from '../context/ExpenseContext.jsx';
 
 export default function TransactionModal({ expense, onClose }) {
-  const { addExpense, updateExpense } = useExpenses();
+  const { addExpense, updateExpense, allCategories, addCategory } = useExpenses();
   const isEdit = Boolean(expense);
 
   const [form, setForm] = useState(
     expense || {
       amount: '',
-      category: CATEGORIES[0],
+      category: allCategories[0],
       description: '',
       date: new Date().toISOString().slice(0, 10),
       paymentMethod: 'Cash'
     }
   );
+  const [addingNew, setAddingNew] = useState(false);
+  const [newCategory, setNewCategory] = useState('');
 
   function handleChange(field, value) {
     setForm({ ...form, [field]: value });
+  }
+
+  function handleCategorySelect(value) {
+    if (value === '__new__') {
+      setAddingNew(true);
+    } else {
+      handleChange('category', value);
+    }
+  }
+
+  function confirmNewCategory() {
+    const name = newCategory.trim();
+    if (!name) return;
+    addCategory(name);
+    handleChange('category', name);
+    setAddingNew(false);
+    setNewCategory('');
   }
 
   function handleSubmit(e) {
@@ -56,11 +74,27 @@ export default function TransactionModal({ expense, onClose }) {
           </div>
           <div className="form-group">
             <label>Category</label>
-            <select value={form.category} onChange={(e) => handleChange('category', e.target.value)}>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
+            {!addingNew ? (
+              <select value={form.category} onChange={(e) => handleCategorySelect(e.target.value)}>
+                {allCategories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+                <option value="__new__">+ Add new category…</option>
+              </select>
+            ) : (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  autoFocus
+                  placeholder="e.g. Pet Care"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  style={{ flex: 1 }}
+                />
+                <button type="button" className="btn-secondary" onClick={confirmNewCategory}>
+                  Add
+                </button>
+              </div>
+            )}
           </div>
           <div className="form-group">
             <label>Date</label>
