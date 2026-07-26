@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { useExpenses } from '../context/ExpenseContext.jsx';
 import { generateInsights } from '../utils/insightsEngine.js';
-import { AlertTriangle, TrendingUp, Info, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, TrendingUp, Info, CheckCircle2, Sparkles } from 'lucide-react';
+import ChatAssistant from './ChatAssistant.jsx';
 
 const ICONS = {
   warning: { icon: AlertTriangle, color: '#ef4444' },
@@ -20,23 +21,12 @@ export default function SmartInsightsView() {
       <p style={{ color: 'var(--text-secondary)', marginBottom: 20 }}>
         Personalized suggestions based on your recent spending patterns.
       </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
         {insights.map((insight, i) => {
           const { icon: Icon, color } = ICONS[insight.type] || ICONS.info;
           return (
             <div className="card" key={i} style={{ display: 'flex', gap: 14 }}>
-              <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  background: `${color}22`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}
-              >
+              <div style={{ width: 36, height: 36, borderRadius: 8, background: `${color}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Icon size={18} color={color} />
               </div>
               <div>
@@ -51,6 +41,11 @@ export default function SmartInsightsView() {
             Not enough data yet to generate insights. Keep tracking your expenses!
           </div>
         )}
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginBottom: 14 }}><Sparkles size={15} style={{ marginRight: 6, verticalAlign: -2 }} />Ask Wise</h3>
+        <ChatAssistant expenses={expenses} />
       </div>
     </div>
   );

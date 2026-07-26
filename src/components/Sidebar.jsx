@@ -23,6 +23,7 @@ export default function Sidebar({ activeView, onNavigate }) {
     <aside
       style={{
         width: 230,
+        height: '100%',
         background: 'var(--bg-sidebar)',
         color: 'var(--text-light)',
         display: 'flex',

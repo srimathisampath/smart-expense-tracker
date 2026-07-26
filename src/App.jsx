@@ -14,6 +14,7 @@ export default function App() {
   const [activeView, setActiveView] = useState('dashboard');
   const [txModal, setTxModal] = useState({ open: false, expense: null });
   const [goalModal, setGoalModal] = useState({ open: false, goal: null });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   function renderView() {
     switch (activeView) {
@@ -42,9 +43,25 @@ export default function App() {
     }
   }
 
+  function handleNavigate(view) {
+    setActiveView(view);
+    setSidebarOpen(false);
+  }
+
   return (
     <div className="app-layout">
-      <Sidebar activeView={activeView} onNavigate={setActiveView} />
+      <button
+        className="mobile-toggle"
+        onClick={() => setSidebarOpen((s) => !s)}
+        aria-label="Toggle menu"
+      >
+        ☰
+      </button>
+
+      <div className={`sidebar-wrap ${sidebarOpen ? 'sidebar-wrap-open' : ''}`}>
+        <Sidebar activeView={activeView} onNavigate={handleNavigate} />
+      </div>
+
       <div className="main-content">
         <Header
           activeView={activeView}
